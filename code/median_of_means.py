@@ -4,6 +4,8 @@ import numpy as np
 def median_of_means(samples, K):
     """Median of K batch means, Fact (mom)."""
     N = samples.size // K
+    if N < 1:
+        raise ValueError('median_of_means: %d samples cannot fill %d batches' % (samples.size, K))
     return np.median(samples[:K * N].reshape(K, N).mean(axis=1))
 
 def failure_rate_pooled(pool, true_val, eps, N, K, reps, rng):
@@ -11,7 +13,7 @@ def failure_rate_pooled(pool, true_val, eps, N, K, reps, rng):
     bad = 0
     for _ in range(reps):
         idx = rng.integers(0, pool.size, N * K)
-        if abs(median_of_means(pool[idx], K) - true_val) > eps:
+        if not abs(median_of_means(pool[idx], K) - true_val) <= eps:
             bad += 1
     return (bad / reps, bad)
 

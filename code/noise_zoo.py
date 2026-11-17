@@ -3,6 +3,7 @@ import numpy as np
 import scipy.linalg as sla
 from channels import depolarizing, amplitude_damping_1q, tensor_channel, alpha_beta, apply_channel, dag
 from noise_examples import coherent_channel, readout_channel, beta_coherent, beta_readout
+from nanmax import _mx
 Z1 = np.diag([1.0, -1.0])
 
 def dephasing_1q(q):
@@ -84,7 +85,7 @@ if __name__ == '__main__':
     print('  family              s      beta(Kraus)  beta(closed)   rel.err   |alpha-d|')
     worst = 0.0
     for nm, s, b, bp, rel, da in beta_check():
-        worst = max(worst, rel)
+        worst = _mx(worst, rel)
         print('  %-18s %.2f   %10.6f  %10.6f   %8.1e   %8.1e' % (nm, s, b, bp, rel, da))
     print('  worst relative beta deviation: %.2e' % worst)
     print('\ndephasing null test: beta must be exactly d and f exactly f(id), every q')

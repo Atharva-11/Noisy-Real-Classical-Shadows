@@ -1,6 +1,7 @@
 """Monte-Carlo local (product-ensemble) shadows."""
 import numpy as np
 from channels import apply_channel, adjoint_channel
+from nanmax import _mx
 I2 = np.eye(2)
 PX = np.array([[0.0, 1.0], [1.0, 0.0]])
 PY = np.array([[0.0, -1j], [1j, 0.0]])
@@ -49,7 +50,7 @@ def check_classical_map(kind, s, rng, ntest=4):
         sig /= np.trace(sig)
         lhs = np.real(np.diag(apply_channel(Ks, sig)))
         rhs = K @ np.real(np.diag(sig))
-        worst = max(worst, np.max(np.abs(lhs - rhs)))
+        worst = _mx(worst, np.max(np.abs(lhs - rhs)))
     return worst
 
 def local_scalars(Ks1, W=None):
@@ -60,9 +61,8 @@ def local_scalars(Ks1, W=None):
     for k in range(2):
         w = W[:, k:k + 1]
         Pw = w @ w.conj().T
-        EP = apply_channel(Ks1, Pw)
-        b += np.real(w.conj().T @ EP @ w)[0, 0]
-        bt += np.real(np.conj(w).conj().T @ EP @ np.conj(w))[0, 0]
+        b += np.real(w.conj().T @ apply_channel(Ks1, Pw) @ w)[0, 0]
+        bt += np.real(w.conj().T @ apply_channel(Ks1, Pw.T) @ w)[0, 0]
     return (float(b), float(bt))
 
 def inverse_coeffs(Ks1, W=None, ensemble='O'):

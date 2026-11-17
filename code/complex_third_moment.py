@@ -2,6 +2,7 @@
 import numpy as np, itertools
 from weingarten_core import perm_operator, omega_operator, PERM_ORDER, S3, OMEGA_ORDER
 from channels import adjoint_channel, apply_channel
+from nanmax import _mx
 
 def diagrams(d):
     """The fifteen Brauer diagrams at order three."""
@@ -93,7 +94,7 @@ if __name__ == '__main__':
             cf = second_moment(rho, Oh, Ks, W, d)
             Eo, V = exact_mean_var(O0, rho, Ks, d, W)
             ex = np.real(V + Eo ** 2)
-            mx = max(mx, abs(cf - ex) / abs(ex))
+            mx = _mx(mx, abs(cf - ex) / abs(ex))
         print(f'  d={d}: rel.err={abs(cf - ex) / abs(ex):.2e}')
     print(f'max relative error over d=4..7: {mx:.2e}')
     import sympy as sp

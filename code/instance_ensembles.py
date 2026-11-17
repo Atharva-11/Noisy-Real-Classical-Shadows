@@ -1,6 +1,7 @@
 """Random (state, observable) families for the ratio plots."""
 import numpy as np
 from many_body import tfim, ground_state, traceless, norm_profile, beta_depol, kappa_exact, ratio_exact_identity, second_moments, rho_L, rho_S, var_O, var_U, op_on, X as PX, Z as PZ, I2
+from nanmax import _mx
 
 def _unit2(O0):
     nrm = np.sqrt(np.real(np.trace(O0 @ O0)))
@@ -125,7 +126,7 @@ def collapse_residual(rows, p=0.9):
     for k, R, d, _f, _q in rows:
         beta = beta_depol(d, p)
         pred = (rho_L(d, beta) * k + rho_S(d, beta)) / (k + 1)
-        worst = max(worst, abs(R - pred) / abs(pred))
+        worst = _mx(worst, abs(R - pred) / abs(pred))
     return worst
 if __name__ == '__main__':
     print('=== E5: instance ensembles ===\n')

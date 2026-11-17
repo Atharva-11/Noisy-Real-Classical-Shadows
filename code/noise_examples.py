@@ -2,6 +2,7 @@
 import numpy as np
 from channels import alpha_beta, dag
 from shadow_channel import noisy_global_shadow_channel, analytic_depol_form
+from nanmax import _mx
 
 def coherent_channel(V):
     """Coherent over-rotation channel."""
@@ -29,7 +30,7 @@ def _channel_matches_depol(Ks, d, rng, ntest=6):
         A = (G + dag(G)) / 2
         M = noisy_global_shadow_channel(A, Ks, d)
         P, _ = analytic_depol_form(A, be, d)
-        worst = max(worst, np.linalg.norm(M - P) / max(np.linalg.norm(P), 1e-12))
+        worst = _mx(worst, np.linalg.norm(M - P) / max(np.linalg.norm(P), 1e-12))
     return worst
 if __name__ == '__main__':
     import scipy.linalg as sla

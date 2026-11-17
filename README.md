@@ -10,7 +10,7 @@ Weingarten computations, the shadow-protocol simulators, and the figure generato
 ## Layout
 
 ```
-code/         20 modules; see FIGURES.md for which one makes which figure
+code/         22 modules; see FIGURES.md for which one makes which figure
 figures/      output directory (created on first run)
 FIGURES.md    figure number -> file -> generator -> modules
 ```
@@ -64,6 +64,8 @@ numpy scipy matplotlib sympy`) resolves it.
 - `many_body.py`, `instance_ensembles.py`: TFIM ground states and random instance families
 - `complex_third_moment.py`, `local_complex.py`: the complex-basis second moment
 - `median_of_means.py`: the estimator of the sample-complexity corollary
+- `nanmax.py`: a maximum that returns NaN when any argument is NaN, used where a worst deviation
+  is accumulated
 - `two_design_gap.py`: the optimality result of §8: an orthogonal 2-design at *d* = 4 that is not
   a 3-design, whose shadow channel agrees with a 3-design's but whose second moment is 20.6 % lower
 - `make_figures.py`: every figure

@@ -2,6 +2,7 @@
 import numpy as np
 from scipy.stats import ortho_group, unitary_group
 from channels import amplitude_damping_1q, depolarizing, apply_channel, adjoint_channel, dag
+from nanmax import _mx
 
 def single_qubit_complex_channel_superop(Ks1, W):
     """The d = 2 shadow channel as a superoperator."""
@@ -183,13 +184,13 @@ def verify_d2_complex(ntrial=4, seed=3):
         W = unitary_group.rvs(2, random_state=rng)
         iv = single_qubit_invariants(Ks, W)
         aw = [abs(np.sum(W[:, k].conj() ** 2)) ** 2 for k in range(2)]
-        worst = max(worst, abs(aw[0] - aw[1]))
-        worst = max(worst, abs(2 * iv['delta'].real - (iv['beta'] + iv['tbeta'] - iv['alpha'] + iv['gamma'])))
+        worst = _mx(worst, abs(aw[0] - aw[1]))
+        worst = _mx(worst, abs(2 * iv['delta'].real - (iv['beta'] + iv['tbeta'] - iv['alpha'] + iv['gamma'])))
         for P in (X1, Z1, Y1):
             ex, spread = c1_exact(Ks, W, P)
             cf = c1_closed_form(Ks, W, P)
-            worst = max(worst, spread / max(abs(ex), 1e-300))
-            worst = max(worst, abs(ex - cf) / max(abs(cf), 1e-300))
+            worst = _mx(worst, spread / max(abs(ex), 1e-300))
+            worst = _mx(worst, abs(ex - cf) / max(abs(cf), 1e-300))
     for p in (0.9, 0.7, 0.4):
         W = unitary_group.rvs(2, random_state=rng)
         Ks = depolarizing(2, p)

@@ -13,10 +13,10 @@ writes all of them to `figures/` as both `.pdf` and `.png`.
 | Fig. | file | generator | modules it uses |
 |---|---|---|---|
 | 1 | `fig1_variance_ratio.pdf` | `fig_variance_ratio()` | `instance_ensembles`, `many_body`, `mc_depol`, `mc_unitary` |
-| 2 | `fig8_sample_complexity.pdf` | `fig_sample_complexity()` | `many_body`, `mc_depol`, `mc_unitary`, `median_of_means` |
+| 2 | `fig8_sample_complexity.pdf` | `fig_sample_complexity()` | `channels`, `many_body`, `mc_depol`, `mc_unitary`, `median_of_means` |
 | 3 | `fig14_noise_blind_monotone.pdf` | `fig_noise_blind_monotone()` | `channels`, `exact_tools`, `many_body`, `mc_general` |
 | 4 | `fig4_noise_dependence.pdf` | `fig_noise_dependence()` | `noise_zoo` |
-| 5 | `fig3_local_advantage.pdf` | `fig_local_advantage()` | `many_body`, `mc_local` |
+| 5 | `fig3_local_advantage.pdf` | `fig_local_advantage()` | `channels`, `many_body`, `mc_local` |
 | 6 | `fig5_complex_crossover.pdf` | `fig_complex_crossover()` | `complex_third_moment`, `many_body`, `mc_general` |
 | 7 | `fig10_complex_noise.pdf` | `fig_complex_noise()` | `channels`, `exact_tools`, `mc_general` |
 | 8 | `fig9_ghz_case_study.pdf` | `fig_ghz()` | `instance_ensembles`, `many_body` |
