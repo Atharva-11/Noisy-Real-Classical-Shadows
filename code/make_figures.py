@@ -413,7 +413,7 @@ def fig_noise_blind_monotone():
     a1.set_title('Noise-blind post-processing', fontsize=9)
     a1.legend(fontsize=7, loc='upper left')
     bs = np.linspace(min(betas) * 0.97, d, 120)
-    a2.plot(bs, [_mvO(O0, rho, float(b), d) for b in bs], '-', c=C['th'], lw=1.3, label='exact variance, Eq. (varO)')
+    a2.plot(bs, [_mvO(O0, rho, float(b), d) for b in bs], '-', c=C['th'], lw=1.3, label='exact variance')
     a2.errorbar(betas, va_m, yerr=va_ci, fmt='s', ms=4.5, c=C['O'], mfc='white', capsize=2.5, lw=1.1, label='measured single-shot variance')
     a2.set_xlabel('diagonal weight $\\beta$   ($\\beta=d$ noiseless)')
     a2.set_ylabel('single-shot variance')
@@ -529,7 +529,7 @@ def fig_sample_complexity():
         a2.axvline(Nb, ls=':', c=col, lw=1)
         sm = [N for N, y in zip(xs, ys) if y <= dl]
         if sm:
-            print(f'  fig8: {lbl} smallest N meeting delta = {sm[0]}, bound N = {Nb}  -> looser by {Nb / sm[0]:.0f}x')
+            print(f'  fig8: {lbl} first grid point meeting delta = {sm[0]}, bound N = {Nb}  -> the bound is at least {Nb / sm[0]:.0f}x looser')
     a2.axhline(dl, c=C['th'], ls='--', lw=1)
     a2.annotate('$\\delta=0.05$', xy=(NO * 0.3, dl * 1.3), fontsize=7)
     a2.annotate('bound $N$\n(dotted)', xy=(NO * 0.55, 0.003), fontsize=6.5, ha='right', color='0.3')

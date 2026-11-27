@@ -31,6 +31,36 @@ def smallest_N_pooled(pool, true_val, eps, K, delta, reps, Ngrid, rng):
 def pool_adequacy(pool_size, N, K):
     """Whether the sample pool is large enough."""
     return pool_size / (N * K)
+
+def failures_vectorized(pool, true_val, eps, N, K, reps, rng, chunk=1000):
+    bad = 0
+    done = 0
+    while done < reps:
+        r = min(chunk, reps - done)
+        idx = rng.integers(0, pool.size, (r, K, N))
+        med = np.median(pool[idx].mean(axis=2), axis=1)
+        bad += int(np.sum(~(np.abs(med - true_val) <= eps)))
+        done += r
+    return bad
+
+def crossing_from_counts(Ngrid, counts, reps, delta):
+    xs, ys, ws = ([], [], [])
+    for N, c in zip(Ngrid, counts):
+        f = c / reps
+        if 0.3 * delta <= f <= 3 * delta:
+            xs.append(N)
+            ys.append(np.log(f))
+            ws.append(c)
+    A = np.vstack([np.ones(len(xs)), xs]).T
+    W = np.diag(ws)
+    a, b = np.linalg.solve(A.T @ W @ A, A.T @ W @ np.array(ys))
+    return (np.log(delta) - a) / b
+
+def shots_needed(pool, true_val, eps, K, delta, Ngrid, reps, rng, n_boot=2000):
+    counts = [failures_vectorized(pool, true_val, eps, N, K, reps, rng) for N in Ngrid]
+    n0 = crossing_from_counts(Ngrid, counts, reps, delta)
+    sims = np.array([crossing_from_counts(Ngrid, [rng.binomial(reps, c / reps) for c in counts], reps, delta) for _ in range(n_boot)])
+    return (n0, float(np.std(sims)), sims, list(zip(Ngrid, counts)))
 if __name__ == '__main__':
     from channels import depolarizing, alpha_beta
     from many_body import tfim, ground_state, traceless, var_O, var_U
@@ -74,18 +104,28 @@ if __name__ == '__main__':
         fr, bad = failure_rate_pooled(pool, true, eps, N, K, REPS, rng)
         se = 1.96 * np.sqrt(max(fr * (1 - fr), 1e-12) / REPS)
         print(f'     {lbl:11s} N={N:6d} K={K}: failures {bad:4d}/{REPS} = {fr:.4f}+-{se:.4f}   (delta={delta})  {('HOLDS' if fr <= delta else 'VIOLATED')}')
-    print(f'\n  (2) how loose is it?  smallest N meeting (eps={eps}, delta={delta})')
+    print(f'\n  (2) coarse scan on FRACTIONS OF EACH BOUND (the scan of the figure): first fraction meeting (eps={eps}, delta={delta})')
     res = {}
     for lbl, pool, N in (('orthogonal', poolO, NO), ('unitary', poolU, NU)):
         grid = sorted({max(2, int(N * x)) for x in (0.01, 0.02, 0.03, 0.05, 0.08, 0.12, 0.2, 0.35, 0.6, 1.0)})
         Nmin, trace = smallest_N_pooled(pool, true, eps, K, delta, REPS, grid, rng)
         res[lbl] = Nmin
         for Ng, fr, bad in trace:
-            flag = ' <-- smallest meeting delta' if Ng == Nmin else ''
+            flag = ' <-- first grid point meeting delta' if Ng == Nmin else ''
             print(f'     {lbl:11s} N={Ng:6d}  failure {bad:4d}/{REPS} = {fr:.4f}{flag}')
         if Nmin:
-            print(f'     {lbl:11s} bound N={N} is looser by {N / Nmin:.1f}x')
-    if res['orthogonal'] and res['unitary']:
-        print(f'\n  (3) honest shot ratio at fixed (eps, delta): N_U/N_O = {res['unitary'] / res['orthogonal']:.3f}')
-        print(f'      exact variance ratio Var_U/Var_O    = {vU / vO:.3f}')
-        print(f'      ratio of the loose bound prefactors = {204 / 170:.3f}   <-- what Sec. comparison warns against reading as the advantage')
+            print(f'     {lbl:11s} bound N={N} is at least {N / Nmin:.1f}x that grid point  (a grid step, not a measurement: part (3) measures it)')
+    print(f'\n  (3) shots needed: the N at which the failure probability falls to delta={delta}, on a grid of N independent of the bounds')
+    REPS3 = 8000
+    rng3 = np.random.default_rng(2031)
+    need = {}
+    for lbl, pool, N, grid in (('orthogonal', poolO, NO, list(range(34, 96, 3))), ('unitary', poolU, NU, list(range(60, 172, 5)))):
+        n0, se, sims, trace = shots_needed(pool, true, eps, K, delta, grid, REPS3, rng3)
+        need[lbl] = (n0, se, sims)
+        print(f'     {lbl:11s} ' + '  '.join((f'{Ng}:{c / REPS3:.4f}' for Ng, c in trace)))
+        print(f'     {lbl:11s} N = {n0:.1f} +- {se:.1f}   bound N={N} is looser by {N / n0:.1f}x')
+    rs = need['unitary'][2] / need['orthogonal'][2]
+    ratio = need['unitary'][0] / need['orthogonal'][0]
+    print(f'\n      measured shot ratio N_U/N_O         = {ratio:.3f} +- {np.std(rs):.3f}')
+    print(f'      exact variance ratio Var_U/Var_O    = {vU / vO:.3f}')
+    print(f'      ratio of the loose bound prefactors = {204 / 170:.3f}   <-- what Sec. comparison warns against reading as the advantage')
