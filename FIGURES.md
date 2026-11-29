@@ -54,7 +54,9 @@ Figure 10 is drawn from the loop-exponent matrix `ℓ(i,j)`, which is held as an
 
 `_E` and `gram_k3` agree exactly.
 
-[`code/two_design_gap.py`](code/two_design_gap.py) supports the optimality paragraph of §8. Run it directly (`python two_design_gap.py`) and it prints every number that paragraph quotes: the group orders 288 and 1152, the commutant dimensions (3, 21) against (3, 15), the agreement of the two shadow channels, and the 20.6 % second-moment gap.
+[`code/two_design_gap.py`](code/two_design_gap.py) supports the optimality paragraph of §8. Run it directly (`python two_design_gap.py`) and it prints every number that paragraph quotes: the group orders 288 and 1152, the commutant dimensions (3, 21) against (3, 15), the agreement of the two shadow channels, the 20.6 % second-moment gap with the two second moments 139/27 and 175/27, the 21.1 % variance gap, and the squared seminorm, which is 27.3 % higher. It also prints the squared seminorms 280/9, 190/9 and 100/9 that the last paragraph of §8.2 quotes.
+
+[`code/tfim_end_to_end.py`](code/tfim_end_to_end.py) is the simulation of the full protocol that §7.4 reports. Run it directly (`python tfim_end_to_end.py`): from one fixed seed it draws 40 runs of 2.5 × 10⁵ shots at `n = 3` and at `n = 4` under depolarizing noise with `p = 0.9`, and prints the empirical mean and variance beside the exact values. It takes several minutes and keeps its result in `tfim_end_to_end.json`; delete that file to run it again.
 
 ## Files not used in the paper
 

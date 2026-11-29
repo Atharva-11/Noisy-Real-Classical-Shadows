@@ -10,7 +10,7 @@ Weingarten computations, the shadow-protocol simulators, and the figure generato
 ## Layout
 
 ```
-code/         22 modules; see FIGURES.md for which one makes which figure
+code/         23 modules; see FIGURES.md for which one makes which figure
 figures/      output directory (created on first run)
 FIGURES.md    figure number -> file -> generator -> modules
 ```
@@ -68,13 +68,19 @@ numpy scipy matplotlib sympy`) resolves it.
   is accumulated
 - `two_design_gap.py`: the optimality result of §8: an orthogonal 2-design at *d* = 4 that is not
   a 3-design, whose shadow channel agrees with a 3-design's but whose second moment is 20.6 % lower
+- `tfim_end_to_end.py`: the simulation of the full protocol on the critical Ising chain that §7.4
+  reports, 40 runs of 2.5 × 10⁵ shots at `n = 3` and at `n = 4` from one fixed seed
 - `make_figures.py`: every figure
 
-`two_design_gap.py` is the one module that is not a figure dependency; run it directly:
+`two_design_gap.py` and `tfim_end_to_end.py` are not used by `make_figures.py`; run them directly:
 
 ```
 python two_design_gap.py
+python tfim_end_to_end.py
 ```
+
+The second takes several minutes and keeps its result in `tfim_end_to_end.json`; delete that file
+to run it again.
 
 `figures/` is empty until you run `make_figures.py` — the figures themselves are in the paper.
 
@@ -99,6 +105,7 @@ definitions rather than from any closed form.
 |---|---|---|---|
 | global | `n = 2, 3` | depolarizing `p = 0.85, 0.9`; amplitude damping `p = 0.75` | 2.5 × 10⁵ per trajectory, 40 trajectories |
 | global, head-to-head (Fig. 1) | `n = 2 … 8` | depolarizing | 2.5 × 10⁵ for `n ≤ 6`, 6.8 × 10⁴ for `n = 7, 8` |
+| global, end to end (§7.4, `tfim_end_to_end.py`) | critical TFIM (`J = h = 1`) in its ground state, `n = 3, 4` | depolarizing `p = 0.9` | 2.5 × 10⁵ per run, 40 runs |
 | local | `n = 6`, Pauli weights 1–4; `n = 4, 6, 8, 10` at weight 2 | product | — |
 | many-body | GHZ with the fidelity observable; critical TFIM (`J = h = 1`) in its ground state, `n ≤ 11` | `p = 0.9` | — |
 | many-body | `J₁–J₂` Heisenberg triangle (`J₁ = 1`, `J₂ = 0.5`), chirality strength 0.8, `n = 3` | — | — |
