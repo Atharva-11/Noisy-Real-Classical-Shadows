@@ -648,7 +648,7 @@ def fig_ghz():
     p = 0.9
     rows = [r for r in kappa_scatter(ns=(2, 4, 6), p=p, per_family=15, seed=1) if r[3] in ('GHZ fidelity', 'TFIM energy', 'dense symmetric', 'unaligned projector')]
     resid = collapse_residual(rows, p=p)
-    STY = {'GHZ fidelity': ('*', C['U'], 8, 'GHZ fidelity'), 'TFIM energy': ('D', C['O'], 4, 'TFIM energy'), 'dense symmetric': ('^', C['acc'], 4, 'dense symmetric'), 'unaligned projector': ('o', '0.45', 3.4, 'projector, unaligned')}
+    STY = {'GHZ fidelity': ('*', C['U'], 8, 'GHZ fidelity'), 'TFIM energy': ('D', C['O'], 4, 'Ising energy'), 'dense symmetric': ('^', C['acc'], 4, 'dense symmetric'), 'unaligned projector': ('o', '0.45', 3.4, 'projector, unaligned')}
     fig = plt.figure(figsize=(6.5, 3.15))
     gs = fig.add_gridspec(2, 2, height_ratios=[3.2, 1.0], hspace=0.08, wspace=0.3)
     a1 = fig.add_subplot(gs[0, 0])
@@ -700,7 +700,7 @@ def fig_ghz():
         Ms = rr.standard_normal((d, d))
         kr.append(kappa_exact(traceless((Ms + Ms.T) / 2, d), rt, b, d))
     a2.semilogy(ns, kr, '^-', c=C['acc'], ms=4, label='dense symmetric ($\\kappa\\sim d$)')
-    a2.semilogy(ns, kt, 'D-', c=C['O'], ms=4, label='TFIM energy ($\\kappa\\sim d/n$)')
+    a2.semilogy(ns, kt, 'D-', c=C['O'], ms=4, label='Ising energy ($\\kappa\\sim d/n$)')
     a2.semilogy(ns, kg, '*-', c=C['U'], ms=7, label='GHZ fidelity ($\\kappa\\to\\frac{1}{4p}$)')
     a2.axhline(1 / (4 * p), ls=':', c=C['U'], lw=1)
     a2.annotate('$\\frac{1}{4p}$', xy=(9.3, 1 / (4 * p) * 1.15), color=C['U'], fontsize=8)
