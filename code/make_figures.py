@@ -424,7 +424,7 @@ def fig_noise_blind_monotone():
     print('  fig14: variance rises by %.1fx as beta falls from %.2f to %.2f' % (va_m[0] / va_m[-1], betas[-1], betas[0]))
 
 def fig_gram_spectrum():
-    """Figure 10: eigenvalues of the order-3 Gram matrix G_3(d)."""
+    """Figure 11: eigenvalues of the order-3 Gram matrix G_3(d)."""
     ds = np.linspace(2.0, 6.0, 160)
     eig = np.array([np.linalg.eigvalsh(np.power(d, _E)) for d in ds])
     eig = np.clip(eig, 0.0001, None)
@@ -642,7 +642,7 @@ def fig_complex_noise():
         print(f'  fig10: MC varsigma={r:.3f}  {v:.4f} +- {c:.4f}   exact {varx(paired(np.arccos(np.sqrt(max(r, 0))) / 2)):.4f}')
 
 def fig_ghz():
-    """Figure 8: the advantage as a function of kappa; GHZ case study."""
+    """Figure 9: the advantage as a function of kappa; GHZ case study."""
     from instance_ensembles import kappa_scatter, collapse_residual, ghz
     from many_body import tfim, ground_state, traceless, beta_depol, kappa_exact, rho_L, rho_S, second_moments
     p = 0.9
@@ -713,8 +713,56 @@ def fig_ghz():
     print(f'  fig9: {len(rows)} instances, kappa {ks.min():.3g}..{ks.max():.3g} ({np.log10(ks.max() / ks.min()):.1f} decades), collapse residual {resid:.2e}')
     print(f'  fig9: rho_L(d=4)={rho_L(4, beta_depol(4, p)):.4f} (>2, so the large-d curve is not an envelope at d=4)')
 
+def fig_case_ratios():
+    """Figure 8: the two case studies; variance and second-moment ratio against n."""
+    from matplotlib.lines import Line2D
+    from instance_ensembles import ghz
+    from many_body import tfim, ground_state, traceless, beta_depol, second_moments
+    from many_body import var_O as vO, var_U as vU
+    p = 0.9
+    ns = list(range(2, 11))
+
+    def ratios(O0, rho, d):
+        b = beta_depol(d, p)
+        so, su = second_moments(O0, rho, b, d)
+        return (su / so, vU(O0, rho, b, d) / vO(O0, rho, b, d))
+    G = []
+    T = []
+    for n in ns:
+        d = 2 ** n
+        g = ghz(n)
+        rg = np.outer(g, g)
+        G.append(ratios(traceless(rg, d), rg, d))
+        H = tfim(n, 1.0, 1.0)
+        _, ps = ground_state(H)
+        rt = np.outer(ps, ps)
+        T.append(ratios(traceless(H, d), rt, d))
+    ink = '0.15'
+    fig, ax = plt.subplots(figsize=W1)
+    ax.axhline(2, ls='--', c=C['th'], lw=1, zorder=1)
+    for data, col, mk, ms in ((T, C['O'], 'D', 4), (G, C['U'], '*', 7)):
+        ax.plot(ns, [v[0] for v in data], mk + '--', c=col, ms=ms, mfc='white', mec=col, mew=0.9, lw=1.0, zorder=3)
+        ax.plot(ns, [v[1] for v in data], mk + '-', c=col, ms=ms, mfc=col, mec=col, zorder=4)
+    ax.annotate('%.2f' % T[-1][1], xy=(10, T[-1][1]), xytext=(0, 6), textcoords='offset points', fontsize=7.5, color=ink, ha='center')
+    ax.annotate('%.2f' % G[0][1], xy=(2, G[0][1]), xytext=(5, 4), textcoords='offset points', fontsize=7.5, color=ink)
+    ax.annotate('%.2f' % G[-1][1], xy=(10, G[-1][1]), xytext=(-5, 6), textcoords='offset points', fontsize=7.5, color=ink, ha='center')
+    ax.annotate('factor of two', xy=(1.75, 2.0), xytext=(0, 3), textcoords='offset points', fontsize=7, color=ink)
+    ax.set_xlabel('qubits $n$')
+    ax.set_ylabel('ratio, unitary to orthogonal')
+    ax.set_xticks(ns)
+    ax.set_xlim(1.6, 10.6)
+    ax.set_ylim(1.0, 2.12)
+    ax.set_yticks([1.0, 1.2, 1.4, 1.6, 1.8, 2.0])
+    cases = [Line2D([], [], marker='D', ls='-', c=C['O'], ms=4, label='Ising energy'), Line2D([], [], marker='*', ls='-', c=C['U'], ms=7, label='GHZ fidelity')]
+    leg = ax.legend(handles=cases, loc='center right', bbox_to_anchor=(1.0, 0.6), handlelength=2.2)
+    ax.add_artist(leg)
+    kinds = [Line2D([], [], marker='o', ls='-', c='0.3', ms=4, mfc='0.3', mec='0.3', label='variance'), Line2D([], [], marker='o', ls='--', c='0.3', ms=4, mfc='white', mec='0.3', mew=0.9, lw=1.0, label='second moment')]
+    ax.legend(handles=kinds, loc='lower left', bbox_to_anchor=(0.0, 0.0), handlelength=2.6, fontsize=7.5)
+    save(fig, 'fig15_case_ratios')
+    print('  fig15: GHZ variance ratio %.4f -> %.4f, second moment %.4f -> %.4f; Ising variance ratio %.4f -> %.4f, second moment %.4f -> %.4f (n = 2 -> 10, p = %.1f)' % (G[0][1], G[-1][1], G[0][0], G[-1][0], T[0][1], T[-1][1], T[0][0], T[-1][0], p))
+
 def fig_chirality():
-    """Figure 9: chirality, an observable outside the real visible space."""
+    """Figure 10: chirality, an observable outside the real visible space."""
     import scipy.linalg as sla
     from scipy.stats import unitary_group
     from many_body import heisenberg_j1j2, chirality, ground_state, traceless
@@ -818,5 +866,6 @@ if __name__ == '__main__':
     fig_chirality()
     fig_complex_noise()
     fig_noise_blind_monotone()
+    fig_case_ratios()
     import os as _os
     print('all figures written to', _os.path.abspath(OUT))

@@ -19,9 +19,10 @@ writes all of them to `figures/` as both `.pdf` and `.png`.
 | 5 | `fig3_local_advantage.pdf` | `fig_local_advantage()` | `channels`, `many_body`, `mc_local` |
 | 6 | `fig5_complex_crossover.pdf` | `fig_complex_crossover()` | `complex_third_moment`, `many_body`, `mc_general` |
 | 7 | `fig10_complex_noise.pdf` | `fig_complex_noise()` | `channels`, `exact_tools`, `mc_general` |
-| 8 | `fig9_ghz_case_study.pdf` | `fig_ghz()` | `instance_ensembles`, `many_body` |
-| 9 | `fig12_chirality.pdf` | `fig_chirality()` | `channels`, `exact_tools`, `many_body`, `mc_general` |
-| 10 | `fig6_gram_spectrum.pdf` | `fig_gram_spectrum()` | none directly — see the note below |
+| 8 | `fig15_case_ratios.pdf` | `fig_case_ratios()` | `instance_ensembles`, `many_body` |
+| 9 | `fig9_ghz_case_study.pdf` | `fig_ghz()` | `instance_ensembles`, `many_body` |
+| 10 | `fig12_chirality.pdf` | `fig_chirality()` | `channels`, `exact_tools`, `many_body`, `mc_general` |
+| 11 | `fig6_gram_spectrum.pdf` | `fig_gram_spectrum()` | none directly — see the note below |
 
 ## What each figure shows
 
@@ -34,13 +35,14 @@ writes all of them to `figures/` as both `.pdf` and `.png`.
 | 5 | Local Pauli shadow seminorm under single-qubit depolarizing noise: the orthogonal `(2f₁²)^{-wt}` against the unitary counterpart. |
 | 6 | Complex-basis crossover against the reality fraction `ς`, at `n = 3, 5, 7`, two panels, parameter and variance. |
 | 7 | Reality-tuned crossover under noise at `n = 2`: the exact single-shot variance as `ς` falls from 1 to 0. |
-| 8 | The advantage as a function of the single parameter `κ`, including the GHZ case study. |
-| 9 | An observable outside the real visible space: the three-spin chirality. |
-| 10 | The fifteen eigenvalues of the order-three Gram matrix `G₃(d) = (d^{ℓ(i,j)})`, five of which vanish as `d → 2`. |
+| 8 | The two case studies of §7 against the number of qubits: the exact variance ratio and second-moment ratio for the GHZ fidelity and for the critical Ising energy, `n = 2` to `10`, at `p = 0.9`. |
+| 9 | The advantage as a function of the single parameter `κ`, including the GHZ case study. |
+| 10 | An observable outside the real visible space: the three-spin chirality. |
+| 11 | The fifteen eigenvalues of the order-three Gram matrix `G₃(d) = (d^{ℓ(i,j)})`, five of which vanish as `d → 2`. |
 
 ## The Gram-matrix code
 
-Figure 10 is drawn from the loop-exponent matrix `ℓ(i,j)`, which is held as an integer constant
+Figure 11 is drawn from the loop-exponent matrix `ℓ(i,j)`, which is held as an integer constant
 `_E` inside `make_figures.py`. The matrix itself is *constructed* in:
 
 - [`code/weingarten_core.py`](code/weingarten_core.py): `gram_k3(d)` builds `G₃(d)` from the
